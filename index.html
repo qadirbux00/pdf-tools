@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to PDF Converter – Free, Private, No Upload | تصویر سے PDF</title>
+<meta name="description" content="Convert JPG, PNG and WebP images to a PDF free in your browser. Files never leave your device. تصویر کو PDF میں بدلیں، مفت اور محفوظ۔">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2321;--mute:#5d6762;--line:#d9ded9;--acc:#0f6b57;--accI:#fff;--warn:#b3361f}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2321;--ink:#eef2ef;--mute:#9aa6a0;--line:#2f3835;--acc:#3fbf9f;--accI:#0b1511;--warn:#ff8a73}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+html[dir=rtl] body{font-family:"Noto Naskh Arabic","DM Sans",serif;font-size:18px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.7rem;line-height:1.25;margin:18px 0 6px}
+.sub{color:var(--mute);margin:0 0 20px}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:var(--card);color:var(--ink);padding:6px 14px;font:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc);color:var(--accI)}
+.drop{display:block;border:2px dashed var(--acc);border-radius:12px;background:var(--card);padding:34px 16px;text-align:center;cursor:pointer}
+.drop.over{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.drop b{display:block;font-size:1.15rem}
+.drop span{color:var(--mute);font-size:.9rem}
+.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=file]{display:none}
+#list{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+#list li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+#list img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
+.nm small{display:block;color:var(--mute)}
+.ic{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;width:36px;height:36px;font-size:1rem;cursor:pointer}
+.ic:disabled{opacity:.35;cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+label.f{display:block;font-size:.9rem;color:var(--mute)}
+select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.go{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc);color:var(--accI);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.go:disabled{opacity:.4;cursor:default}
+.go:focus-visible,.ic:focus-visible,.lang button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#msg{min-height:1.6em;margin:12px 0 0;text-align:center;color:var(--mute)}
+#msg.err{color:var(--warn)}
+.ad{margin:26px 0;min-height:90px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:.8rem}
+article{margin-top:34px;border-top:1px solid var(--line);padding-top:6px}
+article h2{font-size:1.2rem;margin:22px 0 6px}
+article p,article li{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <strong id="brand">PDF Tools</strong>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="bEn" aria-pressed="true">English</button>
+    <button id="bUr" aria-pressed="false">اردو</button>
+  </div>
+</header>
+
+<h1 data-k="title"></h1>
+<p class="sub" data-k="sub"></p>
+
+<div class="drop" id="drop" role="button" tabindex="0">
+  <input type="file" id="file" accept="image/*" multiple>
+  <b data-k="pick"></b>
+  <span data-k="drag"></span>
+</div>
+
+<ul id="list"></ul>
+
+<div class="opts">
+  <label class="f"><span data-k="size"></span>
+    <select id="size">
+      <option value="a4" data-k="a4"></option>
+      <option value="fit" data-k="fit"></option>
+    </select>
+  </label>
+  <label class="f"><span data-k="margin"></span>
+    <select id="margin">
+      <option value="0" data-k="m0"></option>
+      <option value="24" data-k="m1" selected></option>
+      <option value="48" data-k="m2"></option>
+    </select>
+  </label>
+</div>
+
+<button class="go" id="go" disabled data-k="convert"></button>
+<p id="msg" role="status"></p>
+
+<!-- Paste your AdSense code here after approval -->
+<div class="ad" aria-hidden="true">Ad space</div>
+
+<article>
+  <h2 data-k="h1"></h2>
+  <ol>
+    <li data-k="s1"></li><li data-k="s2"></li><li data-k="s3"></li><li data-k="s4"></li>
+  </ol>
+  <h2 data-k="h2"></h2>
+  <p data-k="priv"></p>
+  <h2 data-k="h3"></h2>
+  <p data-k="faq"></p>
+</article>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const T={
+en:{title:"Image to PDF Converter",sub:"Turn JPG, PNG or WebP photos into one PDF. Free, no sign-up.",pick:"Choose images",drag:"or drag and drop them here",size:"Page size",a4:"A4 page",fit:"Same as image",margin:"Margin",m0:"None",m1:"Small",m2:"Large",convert:"Convert to PDF",
+h1:"How to use",s1:"Tap Choose images and select your photos.",s2:"Use the arrows to put the pages in order.",s3:"Pick page size and margin.",s4:"Tap Convert to PDF. The file downloads automatically.",
+h2:"Is it safe?",priv:"Yes. Everything happens inside your browser. Your images are never uploaded to a server.",
+h3:"Common questions",faq:"Can I combine many photos into one PDF? Yes, add as many as your device can handle and order them before converting. Which formats work? JPG, PNG, WebP and most phone photos.",
+none:"Add at least one image.",busy:"Creating PDF…",done:"Done! Your PDF was downloaded.",bad:"Could not read this file: ",up:"Move up",down:"Move down",del:"Remove",brand:"PDF Tools",pages:"pages"},
+ur:{title:"تصویر سے PDF کنورٹر",sub:"JPG، PNG یا WebP تصاویر کو ایک PDF میں بدلیں۔ مفت، بغیر رجسٹریشن۔",pick:"تصاویر چنیں",drag:"یا انہیں یہاں کھینچ کر چھوڑیں",size:"صفحے کا سائز",a4:"A4 صفحہ",fit:"تصویر کے برابر",margin:"حاشیہ",m0:"کوئی نہیں",m1:"چھوٹا",m2:"بڑا",convert:"PDF بنائیں",
+h1:"استعمال کا طریقہ",s1:"تصاویر چنیں کا بٹن دبائیں اور اپنی تصاویر منتخب کریں۔",s2:"تیر کے نشانوں سے صفحات کی ترتیب درست کریں۔",s3:"صفحے کا سائز اور حاشیہ چنیں۔",s4:"PDF بنائیں دبائیں، فائل خود ڈاؤن لوڈ ہو جائے گی۔",
+h2:"کیا یہ محفوظ ہے؟",priv:"جی ہاں۔ سارا کام آپ کے براؤزر کے اندر ہوتا ہے۔ آپ کی تصاویر کسی سرور پر اپ لوڈ نہیں ہوتیں۔",
+h3:"عام سوالات",faq:"کیا کئی تصاویر کی ایک PDF بن سکتی ہے؟ جی ہاں، جتنی چاہیں شامل کریں اور بنانے سے پہلے ترتیب درست کر لیں۔ کون سے فارمیٹ چلتے ہیں؟ JPG، PNG، WebP اور موبائل کی عام تصاویر۔",
+none:"کم از کم ایک تصویر شامل کریں۔",busy:"PDF بن رہی ہے…",done:"مکمل! آپ کی PDF ڈاؤن لوڈ ہو گئی۔",bad:"یہ فائل نہیں کھل سکی: ",up:"اوپر",down:"نیچے",del:"ہٹائیں",brand:"PDF ٹولز",pages:"صفحات"}
+};
+let lang="en",items=[];
+const $=id=>document.getElementById(id),t=k=>T[lang][k];
+
+function applyLang(l){
+  lang=l;
+  document.documentElement.lang=l==="ur"?"ur":"en";
+  document.documentElement.dir=l==="ur"?"rtl":"ltr";
+  document.querySelectorAll("[data-k]").forEach(e=>e.textContent=t(e.dataset.k));
+  $("brand").textContent=t("brand");
+  $("bEn").setAttribute("aria-pressed",l==="en");
+  $("bUr").setAttribute("aria-pressed",l==="ur");
+  render();
+}
+$("bEn").onclick=()=>applyLang("en");
+$("bUr").onclick=()=>applyLang("ur");
+
+function msg(s,err){const m=$("msg");m.textContent=s||"";m.className=err?"err":"";}
+
+function load(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(file.name);
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const max=3000,sc=Math.min(1,max/Math.max(img.width,img.height));
+        const w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+        const c=document.createElement("canvas");c.width=w;c.height=h;
+        const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+        res({name:file.name,data:c.toDataURL("image/jpeg",.92),w,h});
+      };
+      img.onerror=()=>rej(file.name);
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+async function add(files){
+  msg("");
+  for(const f of files){
+    if(f.type&&!f.type.startsWith("image/")){msg(t("bad")+f.name,true);continue;}
+    try{items.push(await load(f));}catch(n){msg(t("bad")+n,true);}
+  }
+  render();
+}
+
+function render(){
+  const ul=$("list");ul.innerHTML="";
+  items.forEach((it,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<img alt=""><div class="nm"></div>`;
+    li.querySelector("img").src=it.data;
+    const nm=li.querySelector(".nm");nm.dir="ltr";nm.textContent=(i+1)+". "+it.name;
+    const mk=(txt,label,fn,dis)=>{const b=document.createElement("button");b.className="ic";b.textContent=txt;b.title=b.ariaLabel=label;b.disabled=!!dis;b.onclick=fn;li.appendChild(b);};
+    mk("↑",t("up"),()=>{[items[i-1],items[i]]=[items[i],items[i-1]];render()},i===0);
+    mk("↓",t("down"),()=>{[items[i+1],items[i]]=[items[i],items[i+1]];render()},i===items.length-1);
+    mk("✕",t("del"),()=>{items.splice(i,1);render()});
+    ul.appendChild(li);
+  });
+  $("go").disabled=!items.length;
+}
+
+$("file").onchange=e=>{add([...e.target.files]);e.target.value=""};
+const drop=$("drop");
+drop.addEventListener("click",()=>$("file").click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>add([...e.dataTransfer.files]));
+
+$("go").onclick=async()=>{
+  if(!items.length){msg(t("none"),true);return;}
+  msg(t("busy"));$("go").disabled=true;
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const {jsPDF}=window.jspdf,mode=$("size").value,m=+$("margin").value;
+    let doc=null;
+    items.forEach((it,i)=>{
+      let pw,ph,iw,ih,x,y;
+      if(mode==="fit"){
+        iw=it.w*0.75;ih=it.h*0.75;pw=iw+m*2;ph=ih+m*2;x=m;y=m;
+      }else{
+        const land=it.w>it.h;pw=land?842:595;ph=land?595:842;
+        const s=Math.min((pw-m*2)/it.w,(ph-m*2)/it.h);
+        iw=it.w*s;ih=it.h*s;x=(pw-iw)/2;y=(ph-ih)/2;
+      }
+      if(!doc)doc=new jsPDF({unit:"pt",format:[pw,ph],orientation:pw>ph?"l":"p"});
+      else doc.addPage([pw,ph],pw>ph?"l":"p");
+      doc.addImage(it.data,"JPEG",x,y,iw,ih,undefined,"FAST");
+    });
+    const fn="images-"+new Date().toISOString().slice(0,10)+".pdf";
+    let dl=null;
+    try{dl=(window.claude&&claude.use)?await claude.use("downloads"):null;}catch(e){}
+    if(dl){
+      try{await dl.save({filename:fn,data:doc.output("blob")});msg(t("done"));}
+      catch(e){msg(e&&e.code==="declined"?"":String((e&&e.message)||e),true);}
+    }else{doc.save(fn);msg(t("done"));}
+  }catch(e){msg(String(e),true);}
+  $("go").disabled=!items.length;
+};
+
+applyLang("en");
+</script>
+</body>
+</html>
